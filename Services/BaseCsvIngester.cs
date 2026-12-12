@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace ingestion_api.Services
 {
     public abstract class BaseCsvIngester<TRecord> : ICsvIngester
@@ -11,7 +13,7 @@ namespace ingestion_api.Services
 
         public abstract IAsyncEnumerable<TRecord> ImportCsvAsync(
             Stream stream,
-            CancellationToken ct
+            [EnumeratorCancellation] CancellationToken ct
         );
         public abstract Task<(long Inserted, long Updated)> InsertToDbAsync(
             IReadOnlyList<TRecord> batch,

@@ -12,6 +12,7 @@ builder.Services.AddDbContext<TkDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("TkDbConnection"))
 );
 builder.Services.AddScoped<ItemsCsvIngester<TkDbContext>>();
+builder.Services.AddScoped<SalesRepsCsvIngester<TkDbContext>>();
 
 var app = builder.Build();
 

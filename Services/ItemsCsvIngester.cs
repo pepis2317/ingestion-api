@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CsvHelper;
 using ingestion_api.Models;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +21,7 @@ namespace ingestion_api.Services
 
         public override async IAsyncEnumerable<Item> ImportCsvAsync(
             Stream stream,
-            CancellationToken ct
+            [EnumeratorCancellation] CancellationToken ct
         )
         {
             var options = new CsvReaderOptions { Separator = ';' };
@@ -72,6 +73,7 @@ namespace ingestion_api.Services
                 }
                 await writer.CompleteAsync(ct);
             }
+
             await using var cmd = new NpgsqlCommand(
                 $"""
                 WITH upserted AS (
