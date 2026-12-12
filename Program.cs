@@ -13,6 +13,7 @@ builder.Services.AddDbContext<TkDbContext>(options =>
 );
 builder.Services.AddScoped<ItemsCsvIngester<TkDbContext>>();
 builder.Services.AddScoped<SalesRepsCsvIngester<TkDbContext>>();
+builder.Services.AddScoped<CustomersCsvIngester<TkDbContext>>();
 
 var app = builder.Build();
 
