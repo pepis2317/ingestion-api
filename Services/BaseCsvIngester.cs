@@ -1,16 +1,5 @@
 namespace ingestion_api.Services
 {
-    public class CsvIngestionException : Exception
-    {
-        public string Stage { get; }
-
-        public CsvIngestionException(string stage, string message, Exception inner)
-            : base(message, inner)
-        {
-            Stage = stage;
-        }
-    }
-
     public abstract class BaseCsvIngester<TRecord> : ICsvIngester
     {
         private readonly ILogger _logger;
@@ -20,21 +9,29 @@ namespace ingestion_api.Services
             _logger = logger;
         }
 
-        public abstract Task<IReadOnlyList<TRecord>> ImportCsvAsync(
+        public abstract IAsyncEnumerable<TRecord> ImportCsvAsync(
             Stream stream,
             CancellationToken ct
         );
-        public abstract Task<string> InsertToDbAsync(
-            IReadOnlyList<TRecord> records,
+        public abstract Task<(long Inserted, long Updated)> InsertToDbAsync(
+            IReadOnlyList<TRecord> batch,
             CancellationToken ct
         );
 
         public async Task<string> IngestAsync(Stream stream, CancellationToken ct = default)
         {
-            IReadOnlyList<TRecord> records;
+            long inserted = 0,
+                updated = 0;
             try
             {
-                records = await ImportCsvAsync(stream, ct);
+                await foreach (
+                    var batch in ImportCsvAsync(stream, ct).Chunk(50_000).WithCancellation(ct)
+                )
+                {
+                    var (Inserted, Updated) = await InsertToDbAsync(batch, ct);
+                    inserted += Inserted;
+                    updated += Updated;
+                }
             }
             catch (OperationCanceledException)
             {
@@ -42,25 +39,16 @@ namespace ingestion_api.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, $"{GetType().Name} failed during CSV parsing");
-                throw new CsvIngestionException("Import", "Failed to parse CSV", ex);
-            }
-
-            string? message;
-            try
-            {
-                message = await InsertToDbAsync(records, ct);
-            }
-            catch (OperationCanceledException)
-            {
+                _logger.LogError(
+                    ex,
+                    "{Ingester} failed after committing {Inserted} inserts and {Updated} updates",
+                    GetType().Name,
+                    inserted,
+                    updated
+                );
                 throw;
             }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"{GetType().Name} failed during DB insert");
-                throw new CsvIngestionException("Insert", "Failed to save records", ex);
-            }
-            return message;
+            return $"Inserted {inserted}, updated {updated}";
         }
     }
 }

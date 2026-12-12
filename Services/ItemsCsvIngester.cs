@@ -18,16 +18,16 @@ namespace ingestion_api.Services
             _db = db;
         }
 
-        public override async Task<IReadOnlyList<Item>> ImportCsvAsync(
+        public override async IAsyncEnumerable<Item> ImportCsvAsync(
             Stream stream,
             CancellationToken ct
         )
         {
             var options = new CsvReaderOptions { Separator = ';' };
             await using var reader = CsvReader.Create(stream, options);
-            return await reader
-                .GetRecordsAsync<CsvItem>(ct)
-                .Select(i => new Item
+            await foreach (var i in reader.GetRecordsAsync<CsvItem>(ct))
+            {
+                yield return new Item
                 {
                     Code = i.Code,
                     Name = i.Name,
@@ -36,12 +36,12 @@ namespace ingestion_api.Services
                     Unit = i.Unit,
                     BasePrice = i.BasePrice,
                     SellPrice = i.SellPrice,
-                })
-                .ToListAsync();
+                };
+            }
         }
 
-        public override async Task<string> InsertToDbAsync(
-            IReadOnlyList<Item> records,
+        public override async Task<(long Inserted, long Updated)> InsertToDbAsync(
+            IReadOnlyList<Item> batch,
             CancellationToken ct
         )
         {
@@ -59,7 +59,7 @@ namespace ingestion_api.Services
                 )
             )
             {
-                foreach (var i in records)
+                foreach (var i in batch)
                 {
                     await writer.StartRowAsync(ct);
                     await writer.WriteAsync(i.Code, ct);
@@ -107,7 +107,7 @@ namespace ingestion_api.Services
             }
 
             await tx.CommitAsync(ct);
-            return $"Success ({inserted} inserted, {updated} updated)";
+            return (inserted, updated);
         }
     }
 
