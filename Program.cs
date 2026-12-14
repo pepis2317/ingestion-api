@@ -11,9 +11,10 @@ builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetim
 builder.Services.AddDbContext<TkDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("TkDbConnection"))
 );
-builder.Services.AddScoped<ItemsCsvIngester<TkDbContext>>();
-builder.Services.AddScoped<SalesRepsCsvIngester<TkDbContext>>();
-builder.Services.AddScoped<CustomersCsvIngester<TkDbContext>>();
+builder.Services.AddScoped(typeof(ItemsCsvIngester<>));
+builder.Services.AddScoped(typeof(SalesRepsCsvIngester<>));
+builder.Services.AddScoped(typeof(CustomersCsvIngester<>));
+builder.Services.AddScoped(typeof(InvoicesCsvIngester<>));
 
 var app = builder.Build();
 

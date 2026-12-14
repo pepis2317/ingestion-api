@@ -63,13 +63,21 @@ namespace ingestion_api.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomerId")
-                        .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date");
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("SalesRepId")
+                    b.Property<string>("SalesRepId1")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SalesRepId2")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SalesRepId3")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SalesRepId4")
                         .HasColumnType("text");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -79,7 +87,13 @@ namespace ingestion_api.Migrations
 
                     b.HasIndex("CustomerId");
 
-                    b.HasIndex("SalesRepId");
+                    b.HasIndex("SalesRepId1");
+
+                    b.HasIndex("SalesRepId2");
+
+                    b.HasIndex("SalesRepId3");
+
+                    b.HasIndex("SalesRepId4");
 
                     b.ToTable("Invoices");
                 });
@@ -93,7 +107,16 @@ namespace ingestion_api.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<decimal>("Discount")
+                    b.Property<decimal>("Discount1")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Discount2")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Discount3")
+                        .HasColumnType("numeric");
+
+                    b.Property<decimal>("Discount4")
                         .HasColumnType("numeric");
 
                     b.Property<string>("InvoiceId")
@@ -114,9 +137,10 @@ namespace ingestion_api.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("InvoiceId");
-
                     b.HasIndex("ItemId");
+
+                    b.HasIndex("InvoiceId", "ItemId")
+                        .IsUnique();
 
                     b.ToTable("InvoiceItems");
                 });
@@ -207,12 +231,26 @@ namespace ingestion_api.Migrations
                     b.HasOne("ingestion_api.Models.Customer", null)
                         .WithMany()
                         .HasForeignKey("CustomerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("ingestion_api.Models.SalesRep", null)
                         .WithMany()
-                        .HasForeignKey("SalesRepId")
+                        .HasForeignKey("SalesRepId1")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                        .WithMany()
+                        .HasForeignKey("SalesRepId2")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                        .WithMany()
+                        .HasForeignKey("SalesRepId3")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                        .WithMany()
+                        .HasForeignKey("SalesRepId4")
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 

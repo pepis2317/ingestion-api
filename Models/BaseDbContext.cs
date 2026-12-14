@@ -64,7 +64,26 @@ public abstract class BaseDbContext : DbContext
             entity
                 .HasOne<SalesRep>()
                 .WithMany()
-                .HasForeignKey(i => i.SalesRepId)
+                .HasForeignKey(i => i.SalesRepId1)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity
+                .HasOne<SalesRep>()
+                .WithMany()
+                .HasForeignKey(i => i.SalesRepId2)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity
+                .HasOne<SalesRep>()
+                .WithMany()
+                .HasForeignKey(i => i.SalesRepId3)
+                .IsRequired(false)
+                .OnDelete(DeleteBehavior.Restrict);
+            entity
+                .HasOne<SalesRep>()
+                .WithMany()
+                .HasForeignKey(i => i.SalesRepId4)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -87,7 +106,11 @@ public abstract class BaseDbContext : DbContext
             entity.HasKey(i => i.Id);
             entity.Property(i => i.Quantity).IsRequired();
             entity.Property(i => i.PriceSnapshot).IsRequired();
-
+            entity.Property(i => i.Discount1).IsRequired();
+            entity.Property(i => i.Discount2).IsRequired();
+            entity.Property(i => i.Discount3).IsRequired();
+            entity.Property(i => i.Discount4).IsRequired();
+            entity.HasIndex(x => new { x.InvoiceId, x.ItemId }).IsUnique();
             entity.HasOne<Item>().WithMany().HasForeignKey(i => i.ItemId).IsRequired();
         });
     }
