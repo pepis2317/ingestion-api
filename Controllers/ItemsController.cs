@@ -22,4 +22,11 @@ public class ItemsController : ControllerBase
         var result = await _mediator.Send(request);
         return Ok(result);
     }
+
+    [HttpGet("get-items")]
+    public async Task<IActionResult> GetTkItems([FromQuery] GetTkItemsRequest request)
+    {
+        var result = await _mediator.Send(request);
+        return Ok(result);
+    }
 }

@@ -110,7 +110,6 @@ public abstract class BaseDbContext : DbContext
             entity.Property(i => i.Discount2).IsRequired();
             entity.Property(i => i.Discount3).IsRequired();
             entity.Property(i => i.Discount4).IsRequired();
-            entity.HasIndex(x => new { x.InvoiceId, x.ItemId }).IsUnique();
             entity.HasOne<Item>().WithMany().HasForeignKey(i => i.ItemId).IsRequired();
         });
     }

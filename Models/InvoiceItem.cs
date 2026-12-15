@@ -12,5 +12,4 @@ public class InvoiceItem
     public decimal Discount4 { get; set; }
     public Guid ItemId { get; set; }
     public DateTime CreatedAt { get; set; }
-    public DateTime? UpdatedAt { get; set; }
 }

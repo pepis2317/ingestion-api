@@ -1,6 +1,7 @@
 using ingestion_api.Models;
 using ingestion_api.Services;
 using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,18 @@ builder.Services.AddScoped(typeof(ItemsCsvIngester<>));
 builder.Services.AddScoped(typeof(SalesRepsCsvIngester<>));
 builder.Services.AddScoped(typeof(CustomersCsvIngester<>));
 builder.Services.AddScoped(typeof(InvoicesCsvIngester<>));
+
+var redisConnection =
+    builder.Configuration.GetConnectionString("RedisConnection")
+    ?? throw new InvalidOperationException("Connection string 'RedisConnection' is missing");
+
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+{
+    var options = ConfigurationOptions.Parse(redisConnection);
+    return ConnectionMultiplexer.Connect(options);
+});
+
+builder.Services.AddSingleton<ICacheService, CacheService>();
 
 var app = builder.Build();
 

@@ -164,37 +164,19 @@ namespace ingestion_api.Services
                     RETURNING (xmax = 0) AS inserted_invoices
                 ),
                 deleted_invoice_items AS (
-                    DELETE FROM "InvoiceItems" AS t
-                    USING tmp_invoices AS i
-                    WHERE t."InvoiceId" = i."Id"
-                    AND NOT EXISTS (
-                        SELECT 1 FROM tmp_invoice_items AS s
-                        WHERE s."InvoiceId" = t."InvoiceId" AND s."ItemId" = t."ItemId"
-                    )
+                    DELETE FROM "InvoiceItems"
+                    WHERE "InvoiceId" IN (SELECT "Id" From tmp_invoices)
                     RETURNING 1
                 ),
-                upserted_invoice_items AS (
-                    INSERT INTO "InvoiceItems" AS t ("Id", "CreatedAt",{INVOICE_ITEM_COLS})
+                inserted_invoice_items AS (
+                    INSERT INTO "InvoiceItems" ("Id", "CreatedAt", {INVOICE_ITEM_COLS})
                     SELECT gen_random_uuid(), now(), {INVOICE_ITEM_COLS} FROM tmp_invoice_items
-                    ORDER BY "InvoiceId", "ItemId"
-                    ON CONFLICT ("InvoiceId", "ItemId") DO UPDATE SET
-                        "Quantity" = EXCLUDED."Quantity",
-                        "PriceSnapshot" = EXCLUDED."PriceSnapshot",
-                        "Discount1" = EXCLUDED."Discount1",
-                        "Discount2" = EXCLUDED."Discount2",
-                        "Discount3" = EXCLUDED."Discount3",
-                        "Discount4" = EXCLUDED."Discount4",
-                        "UpdatedAt" = now()
-                    WHERE (t."Quantity", t."PriceSnapshot", t."Discount1", t."Discount2", t."Discount3", t."Discount4")
-                        IS DISTINCT FROM
-                            (EXCLUDED."Quantity", EXCLUDED."PriceSnapshot", EXCLUDED."Discount1", EXCLUDED."Discount2", EXCLUDED."Discount3", EXCLUDED."Discount4")
-                    RETURNING (xmax = 0) AS inserted_invoice_items
+                    RETURNING 1
                 )
                 SELECT
                     (SELECT count(*) FROM upserted_invoices WHERE inserted_invoices),
                     (SELECT count(*) FROM upserted_invoices WHERE NOT inserted_invoices),
-                    (SELECT count(*) FROM upserted_invoice_items WHERE inserted_invoice_items),
-                    (SELECT count(*) FROM upserted_invoice_items WHERE NOT inserted_invoice_items),
+                    (SELECT count(*) FROM inserted_invoice_items),
                     (SELECT count(*) FROM deleted_invoice_items)
                 """,
                 conn
@@ -205,7 +187,7 @@ namespace ingestion_api.Services
             {
                 await result.ReadAsync(ct);
                 inserted = result.GetInt64(0) + result.GetInt64(2);
-                updated += result.GetInt64(1) + result.GetInt64(3) + result.GetInt64(4);
+                updated = result.GetInt64(1) + result.GetInt64(3);
             }
 
             await tx.CommitAsync(ct);

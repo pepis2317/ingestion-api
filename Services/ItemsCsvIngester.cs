@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using CsvHelper;
 using ingestion_api.Models;
@@ -11,12 +12,17 @@ namespace ingestion_api.Services
     {
         private readonly TContext _db;
         private const string COLS =
-            """ "Code", "Name", "Type", "Brand", "Unit", "BasePrice", "SellPrice" """;
+            """ "Code", "Name", "Type", "Brand", "Stock", "Unit", "BasePrice", "SellPrice" """;
 
         public ItemsCsvIngester(TContext db, ILogger<ItemsCsvIngester<TContext>> logger)
             : base(logger)
         {
             _db = db;
+        }
+
+        private decimal ToDecimal(string s)
+        {
+            return decimal.Parse(s, NumberStyles.Number, new CultureInfo("id-ID"));
         }
 
         public override async IAsyncEnumerable<Item> ImportCsvAsync(
@@ -34,9 +40,10 @@ namespace ingestion_api.Services
                     Name = i.Name,
                     Type = i.Type,
                     Brand = i.Brand,
+                    Stock = i.Quantity,
                     Unit = i.Unit,
-                    BasePrice = i.BasePrice,
-                    SellPrice = i.SellPrice,
+                    BasePrice = ToDecimal(i.BasePrice),
+                    SellPrice = ToDecimal(i.SellPrice),
                 };
             }
         }
@@ -67,6 +74,7 @@ namespace ingestion_api.Services
                     await writer.WriteAsync(i.Name, ct);
                     await writer.WriteAsync(i.Type, ct);
                     await writer.WriteAsync(i.Brand, ct);
+                    await writer.WriteAsync(i.Stock, ct);
                     await writer.WriteAsync(i.Unit, ct);
                     await writer.WriteAsync(i.BasePrice, ct);
                     await writer.WriteAsync(i.SellPrice, ct);
@@ -77,20 +85,21 @@ namespace ingestion_api.Services
             await using var cmd = new NpgsqlCommand(
                 $"""
                 WITH upserted AS (
-                    INSERT INTO "Items" AS t ("Id", "Stock", "CreatedAt", {COLS})
-                    SELECT gen_random_uuid(), 0, now(), {COLS} FROM tmp_items
+                    INSERT INTO "Items" AS t ("Id", "CreatedAt", {COLS})
+                    SELECT gen_random_uuid(), now(), {COLS} FROM tmp_items
                     ORDER BY "Code"
                     ON CONFLICT ("Code") DO UPDATE SET
                         "Name" = EXCLUDED."Name",
                         "Type" = EXCLUDED."Type",
                         "Brand" = EXCLUDED."Brand",
+                        "Stock" = EXCLUDED."Stock",
                         "Unit" = EXCLUDED."Unit",
                         "BasePrice" = EXCLUDED."BasePrice",
                         "SellPrice" = EXCLUDED."SellPrice",
                         "UpdatedAt" = now()
-                    WHERE (t."Name", t."Type", t."Brand", t."Unit", t."BasePrice", t."SellPrice")
+                    WHERE (t."Name", t."Type", t."Brand", t."Stock", t."Unit", t."BasePrice", t."SellPrice")
                         IS DISTINCT FROM
-                            (EXCLUDED."Name", EXCLUDED."Type", EXCLUDED."Brand", EXCLUDED."Unit", EXCLUDED."BasePrice", EXCLUDED."SellPrice")
+                            (EXCLUDED."Name", EXCLUDED."Type", EXCLUDED."Brand", EXCLUDED."Stock", EXCLUDED."Unit", EXCLUDED."BasePrice", EXCLUDED."SellPrice")
                     RETURNING (xmax = 0) AS inserted
                 )
                 SELECT count(*) FILTER (WHERE inserted),
@@ -138,9 +147,9 @@ namespace ingestion_api.Services
         public string Unit { get; set; } = string.Empty;
 
         [CsvColumn("Base Price")]
-        public decimal BasePrice { get; set; }
+        public string BasePrice { get; set; } = string.Empty;
 
         [CsvColumn("Sell Price")]
-        public decimal SellPrice { get; set; }
+        public string SellPrice { get; set; } = string.Empty;
     }
 }
