@@ -22,4 +22,11 @@ public class SalesRepsController : ControllerBase
         var result = await _mediator.Send(request);
         return Ok(result);
     }
+
+    [HttpGet("get-sales-reps")]
+    public async Task<IActionResult> GetTkSalesReps([FromQuery] GetTkSalesRepsRequest request)
+    {
+        var result = await _mediator.Send(request);
+        return Ok(result);
+    }
 }

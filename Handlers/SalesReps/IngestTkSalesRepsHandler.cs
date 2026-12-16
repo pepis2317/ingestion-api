@@ -9,10 +9,15 @@ namespace ingestion_api.Handlers.SalesReps
         : IRequestHandler<IngestTkSalesRepsRequest, GeneralResponse>
     {
         private readonly SalesRepsCsvIngester<TkDbContext> _service;
+        private readonly ICacheService _cacheService;
 
-        public IngestTkSalesRepsHandler(SalesRepsCsvIngester<TkDbContext> service)
+        public IngestTkSalesRepsHandler(
+            SalesRepsCsvIngester<TkDbContext> service,
+            ICacheService cacheService
+        )
         {
             _service = service;
+            _cacheService = cacheService;
         }
 
         public async ValueTask<GeneralResponse> Handle(
@@ -24,6 +29,7 @@ namespace ingestion_api.Handlers.SalesReps
                 request.File.OpenReadStream(),
                 cancellationToken
             );
+            await _cacheService.IncrementAsync("tk:sales-rep:version");
             return new GeneralResponse { Success = true, Message = result };
         }
     }

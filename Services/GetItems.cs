@@ -5,12 +5,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ingestion_api.Services
 {
-    public class GetItems
+    public class GetItems<TContext>
+        where TContext : BaseDbContext
     {
-        private readonly TkDbContext _db;
+        private readonly TContext _db;
         private readonly ICacheService _cacheService;
 
-        public GetItems(TkDbContext db, ICacheService cacheService)
+        public GetItems(TContext db, ICacheService cacheService)
         {
             _db = db;
             _cacheService = cacheService;
@@ -22,7 +23,7 @@ namespace ingestion_api.Services
             CancellationToken ct
         )
         {
-            var version = await _cacheService.GetAsync<long>("item:version");
+            var version = await _cacheService.GetAsync<long>($"{prefix}:item:version");
             var key = $"{prefix}:v{version}:" + CacheKeys.GetItems(request);
             var cachedResponse = await _cacheService.GetAsync<GetItemsResponse>(key);
             if (cachedResponse != null)
@@ -77,12 +78,7 @@ namespace ingestion_api.Services
 
             await _cacheService.SetAsync(key, response, TimeSpan.FromMinutes(5));
 
-            return new GetItemsResponse
-            {
-                Items = items,
-                Total = total,
-                Page = request.Page,
-            };
+            return response;
         }
     }
 }

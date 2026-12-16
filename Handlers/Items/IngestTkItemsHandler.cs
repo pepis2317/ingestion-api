@@ -8,10 +8,15 @@ namespace ingestion_api.Handlers.Items
     public class IngestTkItemsHandler : IRequestHandler<IngestTkItemsRequest, GeneralResponse>
     {
         private readonly ItemsCsvIngester<TkDbContext> _service;
+        private readonly ICacheService _cacheService;
 
-        public IngestTkItemsHandler(ItemsCsvIngester<TkDbContext> service)
+        public IngestTkItemsHandler(
+            ItemsCsvIngester<TkDbContext> service,
+            ICacheService cacheService
+        )
         {
             _service = service;
+            _cacheService = cacheService;
         }
 
         public async ValueTask<GeneralResponse> Handle(
@@ -23,6 +28,7 @@ namespace ingestion_api.Handlers.Items
                 request.File.OpenReadStream(),
                 cancellationToken
             );
+            await _cacheService.IncrementAsync("tk:item:version");
             return new GeneralResponse { Success = true, Message = result };
         }
     }

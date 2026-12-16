@@ -28,7 +28,9 @@ builder.Services.AddScoped(typeof(ItemsCsvIngester<>));
 builder.Services.AddScoped(typeof(SalesRepsCsvIngester<>));
 builder.Services.AddScoped(typeof(CustomersCsvIngester<>));
 builder.Services.AddScoped(typeof(InvoicesCsvIngester<>));
-builder.Services.AddScoped<GetItems>();
+builder.Services.AddScoped(typeof(GetItems<>));
+builder.Services.AddScoped(typeof(GetCustomers<>));
+builder.Services.AddScoped(typeof(GetSalesReps<>));
 
 var app = builder.Build();
 

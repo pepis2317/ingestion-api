@@ -22,4 +22,11 @@ public class CustomersController : ControllerBase
         var result = await _mediator.Send(request);
         return Ok(result);
     }
+
+    [HttpGet("get-customers")]
+    public async Task<IActionResult> GetTkCustomers([FromQuery] GetTkCustomersRequest request)
+    {
+        var result = await _mediator.Send(request);
+        return Ok(result);
+    }
 }
