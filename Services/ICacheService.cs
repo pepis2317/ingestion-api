@@ -9,5 +9,6 @@ namespace ingestion_api.Services
             IEnumerable<KeyValuePair<string, T>> items,
             TimeSpan? expiry = null
         );
+        public Task<long> IncrementAsync(string key);
     }
 }

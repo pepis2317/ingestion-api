@@ -11,13 +11,19 @@ namespace ingestion_api.Services
         where TContext : BaseDbContext
     {
         private readonly TContext _db;
+        private readonly ICacheService _cacheService;
         private const string COLS =
             """ "Code", "Name", "Type", "Brand", "Stock", "Unit", "BasePrice", "SellPrice" """;
 
-        public ItemsCsvIngester(TContext db, ILogger<ItemsCsvIngester<TContext>> logger)
+        public ItemsCsvIngester(
+            TContext db,
+            ICacheService cacheService,
+            ILogger<ItemsCsvIngester<TContext>> logger
+        )
             : base(logger)
         {
             _db = db;
+            _cacheService = cacheService;
         }
 
         private decimal ToDecimal(string s)
@@ -117,6 +123,7 @@ namespace ingestion_api.Services
                 updated = result.GetInt64(1);
             }
 
+            await _cacheService.IncrementAsync("item:version");
             await tx.CommitAsync(ct);
             return (inserted, updated);
         }

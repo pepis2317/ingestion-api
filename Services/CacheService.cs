@@ -52,6 +52,11 @@ namespace ingestion_api.Services
             }
         }
 
+        public Task<long> IncrementAsync(string key)
+        {
+            return _db.StringIncrementAsync(key);
+        }
+
         public async Task SetAsync<T>(string key, T value, TimeSpan? expiry = null)
         {
             try

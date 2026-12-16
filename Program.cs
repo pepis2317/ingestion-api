@@ -12,10 +12,6 @@ builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetim
 builder.Services.AddDbContext<TkDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("TkDbConnection"))
 );
-builder.Services.AddScoped(typeof(ItemsCsvIngester<>));
-builder.Services.AddScoped(typeof(SalesRepsCsvIngester<>));
-builder.Services.AddScoped(typeof(CustomersCsvIngester<>));
-builder.Services.AddScoped(typeof(InvoicesCsvIngester<>));
 
 var redisConnection =
     builder.Configuration.GetConnectionString("RedisConnection")
@@ -28,6 +24,11 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 });
 
 builder.Services.AddSingleton<ICacheService, CacheService>();
+builder.Services.AddScoped(typeof(ItemsCsvIngester<>));
+builder.Services.AddScoped(typeof(SalesRepsCsvIngester<>));
+builder.Services.AddScoped(typeof(CustomersCsvIngester<>));
+builder.Services.AddScoped(typeof(InvoicesCsvIngester<>));
+builder.Services.AddScoped<GetItems>();
 
 var app = builder.Build();
 
