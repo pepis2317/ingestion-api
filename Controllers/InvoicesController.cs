@@ -24,5 +24,12 @@ namespace ingestion_api.Controllers
             var result = await _mediator.Send(request);
             return Ok(result);
         }
+
+        [HttpGet("get-invoices")]
+        public async Task<IActionResult> GetTkInvoices([FromQuery] GetTkInvoicesRequest request)
+        {
+            var result = await _mediator.Send(request);
+            return Ok(result);
+        }
     }
 }

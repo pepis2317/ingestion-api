@@ -62,33 +62,33 @@ public abstract class BaseDbContext : DbContext
             entity.Property(i => i.UpdatedAt).IsRequired(false);
 
             entity
-                .HasOne<SalesRep>()
+                .HasOne(i => i.SalesRep1)
                 .WithMany()
                 .HasForeignKey(i => i.SalesRepId1)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity
-                .HasOne<SalesRep>()
+                .HasOne(i => i.SalesRep2)
                 .WithMany()
                 .HasForeignKey(i => i.SalesRepId2)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
             entity
-                .HasOne<SalesRep>()
+                .HasOne(i => i.SalesRep3)
                 .WithMany()
                 .HasForeignKey(i => i.SalesRepId3)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
             entity
-                .HasOne<SalesRep>()
+                .HasOne(i => i.SalesRep4)
                 .WithMany()
                 .HasForeignKey(i => i.SalesRepId4)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
 
             entity
-                .HasOne<Customer>()
+                .HasOne(i => i.Customer)
                 .WithMany()
                 .HasForeignKey(i => i.CustomerId)
                 .OnDelete(DeleteBehavior.Restrict);

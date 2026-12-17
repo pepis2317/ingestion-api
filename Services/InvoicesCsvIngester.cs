@@ -56,25 +56,60 @@ namespace ingestion_api.Services
             await using var reader = CsvReader.Create(stream, options);
             var csvInvoices = await reader.GetRecordsAsync<CsvInvoice>(ct).ToListAsync(ct);
             var csvItemCodes = csvInvoices.Select(i => i.ItemCode).ToHashSet();
-
             var itemIdDict = await _db
                 .Items.Where(i => csvItemCodes.Contains(i.Code))
                 .ToDictionaryAsync(i => i.Code, i => i.Id, ct);
-
-            var notFound = csvItemCodes.Where(c => !itemIdDict.ContainsKey(c)).ToList();
-            if (notFound.Count > 0)
+            var itemsNotFound = csvItemCodes.Where(c => !itemIdDict.ContainsKey(c)).ToList();
+            if (itemsNotFound.Count > 0)
             {
                 throw new InvalidDataException(
-                    $"Unknown item codes: {string.Join(", ", notFound)}"
+                    $"Unknown item codes: {string.Join(", ", itemsNotFound)}"
                 );
             }
+
+            var csvCustomerIds = csvInvoices.Select(i => i.CustomerId).ToHashSet();
+            var customerIdSet = await _db
+                .Customers.Select(i => i.Id)
+                .Where(id => csvCustomerIds.Contains(id))
+                .ToHashSetAsync();
+            var customersNotFound = csvCustomerIds.Where(c => !customerIdSet.Contains(c)).ToList();
+            if (customersNotFound.Count > 0)
+            {
+                throw new InvalidDataException(
+                    $"Unknown customer ids: {string.Join(", ", customersNotFound)}"
+                );
+            }
+
+            var csvSalesRepIds = csvInvoices
+                .SelectMany(i =>
+                    new[] { i.SalesRepId1, i.SalesRepId2, i.SalesRepId3, i.SalesRepId4 }
+                )
+                .Select(CleanSalesRep)
+                .OfType<string>()
+                .ToHashSet();
+            var salesRepIdSet = await _db
+                .SalesReps.Select(s => s.Id)
+                .Where(id => csvSalesRepIds.Contains(id))
+                .ToHashSetAsync();
+            var salesRepsNotFound = csvSalesRepIds.Where(s => !salesRepIdSet.Contains(s)).ToList();
+            if (salesRepsNotFound.Count > 0)
+            {
+                throw new InvalidDataException(
+                    $"Unknown sales rep ids: {string.Join(", ", salesRepsNotFound)}"
+                );
+            }
+
             foreach (var group in csvInvoices.GroupBy(r => r.Id))
             {
                 var first = group.First();
                 yield return new Invoice
                 {
                     Id = group.Key,
-                    Date = first.Date,
+                    // TODO: use blob storage so i can set this to whatever i need
+                    Date = new DateTimeOffset(
+                        DateTime.SpecifyKind(first.Date, DateTimeKind.Unspecified),
+                        TimeSpan.FromHours(8)
+                    ).UtcDateTime,
                     CustomerId = first.CustomerId,
                     SalesRepId1 = CleanSalesRep(first.SalesRepId1),
                     SalesRepId2 = CleanSalesRep(first.SalesRepId2),

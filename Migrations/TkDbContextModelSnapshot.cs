@@ -224,30 +224,40 @@ namespace ingestion_api.Migrations
 
             modelBuilder.Entity("ingestion_api.Models.Invoice", b =>
                 {
-                    b.HasOne("ingestion_api.Models.Customer", null)
+                    b.HasOne("ingestion_api.Models.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                    b.HasOne("ingestion_api.Models.SalesRep", "SalesRep1")
                         .WithMany()
                         .HasForeignKey("SalesRepId1")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                    b.HasOne("ingestion_api.Models.SalesRep", "SalesRep2")
                         .WithMany()
                         .HasForeignKey("SalesRepId2")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                    b.HasOne("ingestion_api.Models.SalesRep", "SalesRep3")
                         .WithMany()
                         .HasForeignKey("SalesRepId3")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("ingestion_api.Models.SalesRep", null)
+                    b.HasOne("ingestion_api.Models.SalesRep", "SalesRep4")
                         .WithMany()
                         .HasForeignKey("SalesRepId4")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Customer");
+
+                    b.Navigation("SalesRep1");
+
+                    b.Navigation("SalesRep2");
+
+                    b.Navigation("SalesRep3");
+
+                    b.Navigation("SalesRep4");
                 });
 
             modelBuilder.Entity("ingestion_api.Models.InvoiceItem", b =>
